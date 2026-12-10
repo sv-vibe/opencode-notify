@@ -1,5 +1,7 @@
 # OpenCode Notify reference
 
+See the [current feature decisions and acceptance plan](docs/current-state.md).
+
 ## Scope
 
 Users running an agent in a local or remote terminal must notice completion, questions, permission requests and
