@@ -1,0 +1,14 @@
+# OpenCode Notify feature and acceptance plan
+
+Baseline: `main` at `6290161775464acc226144b8f6eab27072dd8fc3`. Use the following checks when a change touches one of these decisions. The detailed compatibility contract and platform procedures live in the [reference](../DOCS.md). New delivery work is tracked in GitHub Issues.
+
+| Feature decision                                                                                                  | What to exercise                                                                                                                                              |
+| ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Plugin lifecycle and event policy](adr/0001-map-both-plugin-lifecycles-to-one-protocol.md)                       | Run both OpenCode majors. Exercise success, cancellation, failure, question, permission, duration filtering and child-session settings.                       |
+| [Workspace transport, script CLI and terminal binding](adr/0002-route-through-the-originating-workspace.md)       | Start fresh terminals in two windows, send plugin and CLI events, and verify exact-target activation and unavailable-source handling.                         |
+| [Local display, peer relay and desktop activation](adr/0003-keep-native-delivery-and-activation-at-the-origin.md) | Switch focus before delivery, test an unfocused desktop and separate profiles, and exercise delayed native actions on Windows.                                |
+| [Offline setup, updates and packaging](adr/0004-bundle-the-router-with-the-presenter.md)                          | Start with the presenter alone. Check missing, newer and disabled Router states, trust and installation opt-outs, and preservation of differing plugin files. |
+
+Run `npm run check` for the local gate. The [CI matrix](../.github/workflows/ci.yml) adds packaging, real OpenCode, extension-host and multiwindow harnesses. Record visual desktop and remote placement acceptance separately from the bridge and host tests.
+
+The [former tracker plan](https://github.com/sv-vibe/opencode-notify/issues/3) and [documentation migration](https://github.com/sv-vibe/opencode-notify/issues/4) describe earlier workflows. The current [working agreement](../AGENTS.md), [release decision](adr/0004-bundle-the-router-with-the-presenter.md) and checks above cover the subjects of the [release plan](https://github.com/sv-vibe/opencode-notify/issues/5), [organization move](https://github.com/sv-vibe/opencode-notify/issues/7) and [smoke-test restoration](https://github.com/sv-vibe/opencode-notify/issues/9).
