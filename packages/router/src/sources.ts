@@ -124,7 +124,18 @@ export class SourceRegistry<T extends object> {
         existing.source.terminalId !== source.terminalId)
     )
       return;
-    if (!existing && this.sources.size >= 4096) return;
+    if (!existing && this.sources.size >= 4096) {
+      // Prefer failed or closed registrations. If all terminals remain open,
+      // expire the oldest binding so a long-running window keeps admitting sources.
+      const oldest = this.sources.keys().next().value;
+      for (const [id, binding] of this.sources) {
+        if (!binding.terminals.some((terminal) => this.terminals.has(terminal))) {
+          this.sources.delete(id);
+          break;
+        }
+      }
+      if (this.sources.size >= 4096 && oldest !== undefined) this.sources.delete(oldest);
+    }
     const binding: SourceBinding<T> = existing ?? { source, terminals: [] };
     this.sources.set(source.instanceId, binding);
     // One fresh Windows snapshot provides a bounded, consistent ancestry walk.
@@ -180,7 +191,7 @@ export class SourceRegistry<T extends object> {
   resolve(value: { instanceId?: string; terminalId?: string }): Resolution<T> {
     if (value.instanceId) {
       const binding = this.sources.get(value.instanceId);
-      if (binding) return this.selection(binding.terminals);
+      return binding ? this.selection(binding.terminals) : { kind: "unavailable" };
     }
     if (value.terminalId) {
       return this.selection(

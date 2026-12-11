@@ -162,3 +162,24 @@ function present<T>(value: T | null | undefined): T {
   assert.ok(value !== null && value !== undefined);
   return value;
 }
+
+void test("a full registry expires stale registrations before live bindings and admits new sources", async () => {
+  const rows = processes();
+  const registry = new SourceRegistry<object>((pid) => Promise.resolve(rows.get(pid)));
+  const terminal = {};
+  const closed = {};
+  await registry.observe(terminal, 10, "live");
+  await registry.observe(closed, 10, "closed");
+  await registry.register({ ...source, instanceId: "oldest", terminalId: "live" });
+  await registry.register({ ...source, instanceId: "stale", terminalId: "closed" });
+  registry.close(closed);
+  for (let i = 2; i < 4098; i++) {
+    await registry.register({ ...source, instanceId: String(i) });
+    assert.deepEqual(registry.resolve({ instanceId: String(i) }), { kind: "exact", terminal });
+    if (i === 4096) assert.deepEqual(registry.resolve({ instanceId: "oldest" }), { kind: "exact", terminal });
+  }
+  for (const instanceId of ["oldest", "stale"]) {
+    assert.deepEqual(registry.resolve({ instanceId, terminalId: "live" }), { kind: "unavailable" });
+  }
+  assert.deepEqual(registry.resolve({ terminalId: "live" }), { kind: "exact", terminal });
+});
