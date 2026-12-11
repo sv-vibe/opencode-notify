@@ -170,6 +170,7 @@ void test("a full registry expires stale registrations before live bindings and 
   const closed = {};
   await registry.observe(terminal, 10, "live");
   await registry.observe(closed, 10, "closed");
+  assert.deepEqual(registry.resolve({ instanceId: "pending", terminalId: "live" }), { kind: "exact", terminal });
   await registry.register({ ...source, instanceId: "oldest", terminalId: "live" });
   await registry.register({ ...source, instanceId: "stale", terminalId: "closed" });
   registry.close(closed);
@@ -177,6 +178,10 @@ void test("a full registry expires stale registrations before live bindings and 
     await registry.register({ ...source, instanceId: String(i) });
     assert.deepEqual(registry.resolve({ instanceId: String(i) }), { kind: "exact", terminal });
     if (i === 4096) assert.deepEqual(registry.resolve({ instanceId: "oldest" }), { kind: "exact", terminal });
+  }
+  await Promise.all(["parallel-a", "parallel-b"].map((instanceId) => registry.register({ ...source, instanceId })));
+  for (const instanceId of ["parallel-a", "parallel-b"]) {
+    assert.deepEqual(registry.resolve({ instanceId }), { kind: "exact", terminal });
   }
   for (const instanceId of ["oldest", "stale"]) {
     assert.deepEqual(registry.resolve({ instanceId, terminalId: "live" }), { kind: "unavailable" });

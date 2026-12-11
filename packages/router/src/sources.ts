@@ -89,12 +89,14 @@ interface TerminalRecord {
 interface SourceBinding<T> {
   source: SourceRegistration;
   terminals: T[];
+  inspection?: Promise<void>;
 }
 
 /** Owns terminal objects, never terminal labels or directory-based guesses. */
 export class SourceRegistry<T extends object> {
   private readonly terminals = new Map<T, TerminalRecord>();
   private readonly sources = new Map<string, SourceBinding<T>>();
+  private hasExpiredSources = false;
   constructor(private readonly inspect: InspectProcess = inspectProcess) {}
 
   async observe(terminal: T, pid: number | undefined, terminalId?: string): Promise<void> {
@@ -129,15 +131,27 @@ export class SourceRegistry<T extends object> {
       // expire the oldest binding so a long-running window keeps admitting sources.
       const oldest = this.sources.keys().next().value;
       for (const [id, binding] of this.sources) {
-        if (!binding.terminals.some((terminal) => this.terminals.has(terminal))) {
+        if (binding.inspection === undefined && !binding.terminals.some((terminal) => this.terminals.has(terminal))) {
           this.sources.delete(id);
           break;
         }
       }
       if (this.sources.size >= 4096 && oldest !== undefined) this.sources.delete(oldest);
+      this.hasExpiredSources = true;
     }
     const binding: SourceBinding<T> = existing ?? { source, terminals: [] };
+    if (binding.inspection !== undefined) return binding.inspection;
     this.sources.set(source.instanceId, binding);
+    binding.inspection = this.inspectBinding(binding);
+    try {
+      await binding.inspection;
+    } finally {
+      delete binding.inspection;
+    }
+  }
+
+  private async inspectBinding(binding: SourceBinding<T>): Promise<void> {
+    const { source } = binding;
     // One fresh Windows snapshot provides a bounded, consistent ancestry walk.
     let inspect = this.inspect;
     if (inspect === inspectProcess && process.platform === "win32") {
@@ -164,7 +178,7 @@ export class SourceRegistry<T extends object> {
         .map(([terminal]) => terminal);
       // An explicit extension terminal ID is authoritative. If it is absent,
       // it may belong to a closed terminal; never retarget it through ancestry.
-      if (!binding.terminals.length) binding.terminals = exact;
+      binding.terminals = exact;
       return;
     }
     const ancestors = new Map<number, ProcessIdentity>();
@@ -184,14 +198,15 @@ export class SourceRegistry<T extends object> {
       const ancestor = ancestors.get(record.identity.pid);
       if (ancestor && sameProcess(ancestor, record.identity)) matches.push(terminal);
     }
-    // Overlapping retries may inspect in parallel, but commit one immutable binding.
-    if (!binding.terminals.length) binding.terminals = matches;
+    binding.terminals = matches;
   }
 
   resolve(value: { instanceId?: string; terminalId?: string }): Resolution<T> {
     if (value.instanceId) {
       const binding = this.sources.get(value.instanceId);
-      return binding ? this.selection(binding.terminals) : { kind: "unavailable" };
+      if (binding) return this.selection(binding.terminals);
+      // Once a binding was evicted, an unknown ID could be an expired source.
+      if (this.hasExpiredSources) return { kind: "unavailable" };
     }
     if (value.terminalId) {
       return this.selection(
