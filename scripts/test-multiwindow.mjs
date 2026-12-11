@@ -223,6 +223,7 @@ const fs=require('node:fs');
         }),
       );
       install(name);
+      await writeFile(join(task, `${name}.profile-installed`), "");
     }
     let logs = "";
     child.stdout.on("data", (chunk) => {

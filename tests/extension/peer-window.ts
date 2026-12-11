@@ -1,5 +1,5 @@
 import * as vscode from "vscode";
-import { readFile, writeFile, rename } from "node:fs/promises";
+import { readFile, writeFile, rename, unlink } from "node:fs/promises";
 import { join, basename } from "node:path";
 
 interface Instruction {
@@ -48,6 +48,16 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   try {
     let presenter = vscode.extensions.getExtension("buckanovnikita.opencode-notify");
     for (let attempt = 0; !presenter && attempt < 900; attempt++) {
+      // Older hosts discover extensions installed into a running named profile on reload.
+      if (process.env.OPENCODE_NOTIFY_SMOKE_PROFILES === "1") {
+        try {
+          await unlink(join(directory, `${name}.profile-installed`));
+          await vscode.commands.executeCommand("workbench.action.reloadWindow");
+          return;
+        } catch (failure) {
+          if (!(failure instanceof Error && "code" in failure && failure.code === "ENOENT")) throw failure;
+        }
+      }
       await new Promise((resolve) => {
         setTimeout(resolve, 100);
       });
