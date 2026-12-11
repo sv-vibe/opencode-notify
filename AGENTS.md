@@ -28,11 +28,10 @@ exact originating terminal. Reference material (behavior contract, interfaces, o
 The gate (also what CI runs) is:
 
 ```bash
-npm run check   # lint, format:check, typecheck, test, check:architecture
+npm run check
 ```
 
-Individual steps: `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm test`,
-`npm run check:architecture`. For a single file: `npx --no-install eslint --max-warnings 0 <file>`,
+For a single file: `npx --no-install eslint --max-warnings 0 <file>`,
 `npx --no-install prettier --check <file>`.
 
 Additional stages, run separately when relevant (CI and the release workflow run them):
@@ -51,11 +50,7 @@ versions under test and [DOCS.md](DOCS.md#operations-and-acceptance) for platfor
 ## Architecture boundaries
 
 - Production code lives only in `packages/{protocol,plugin,router,presenter}/src`.
-- Protocol imports nothing outside `packages/protocol/src` (no Node, VS Code or third-party packages).
-- An adapter imports only its own `src` and protocol. External imports are limited to the per-module allow-lists
-  in `scripts/check-architecture.mjs`, the authoritative boundary record; declare new dependencies there.
-  `npm run check:architecture` enforces static, type-only, re-export, `require` and dynamic import edges; non-literal
-  imports are forbidden.
+- Declare new adapter dependencies in the per-module allow-lists in `scripts/check-architecture.mjs`.
 - Effects belong to their owning adapter: Router owns loopback HTTP, terminal credentials and plugin filesystem
   writes; presenter owns UI, desktop effects and Router installation.
 - The plugin stays self-contained: no runtime OpenCode SDK or other runtime dependency.
