@@ -23,7 +23,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   let origin: vscode.Terminal | undefined;
   let decoy: vscode.Terminal | undefined;
   const state = async () => {
-    const temporary = `${stateFile}.tmp`;
+    const temporary = `${stateFile}.${String(process.pid)}.tmp`;
     await writeFile(
       temporary,
       JSON.stringify({
@@ -86,6 +86,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   } catch (failure) {
     error = String(failure);
   }
+  await state();
   let busy = false;
   const timer = setInterval(() => {
     if (busy) return;
@@ -126,5 +127,4 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       clearInterval(timer);
     },
   });
-  await state();
 }
