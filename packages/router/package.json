@@ -1,0 +1,62 @@
+{
+  "version": "0.4.1",
+  "publisher": "buckanovnikita",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/sv-vibe/opencode-notify.git"
+  },
+  "main": "./dist/extension.cjs",
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false,
+      "description": "Notification routing requires a trusted workspace."
+    },
+    "virtualWorkspaces": false
+  },
+  "name": "opencode-notify-router",
+  "displayName": "OpenCode Notify Router",
+  "description": "Workspace bridge and installer for the OpenCode v1 and v2 notification plugin",
+  "extensionKind": [
+    "workspace"
+  ],
+  "activationEvents": [
+    "onStartupFinished",
+    "onCommand:opencodeNotify.focus",
+    "onCommand:opencodeNotify.routerStatus"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "opencodeNotify.installPlugin",
+        "title": "OpenCode Notify: Install or Update OpenCode Plugin"
+      },
+      {
+        "command": "opencodeNotify.start",
+        "title": "OpenCode Notify: Start OpenCode"
+      },
+      {
+        "command": "opencodeNotify.test",
+        "title": "OpenCode Notify: Test Connection"
+      }
+    ],
+    "configuration": {
+      "title": "OpenCode Notify Router",
+      "properties": {
+        "opencodeNotify.autoInstallPlugin": {
+          "type": "boolean",
+          "default": true,
+          "scope": "machine",
+          "description": "Automatically install the OpenCode plugin when absent. Existing differing files are preserved; use Install or Update OpenCode Plugin to replace them."
+        }
+      }
+    }
+  },
+  "type": "module"
+}

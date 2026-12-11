@@ -1,0 +1,12 @@
+{
+  "name": "opencode-notify-smoke-harness",
+  "publisher": "opencode-notify-tests",
+  "version": "0.0.0",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "main": "./empty.cjs",
+  "activationEvents": [
+    "*"
+  ]
+}
