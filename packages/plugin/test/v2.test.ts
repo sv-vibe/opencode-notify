@@ -162,3 +162,22 @@ function present<T>(value: T | null | undefined): T {
   assert.ok(value !== null && value !== undefined);
   return value;
 }
+
+void test("question and permission with the same request ID block completion independently", async () => {
+  const h = harness();
+  await h.event("session.execution.started");
+  await h.event("permission.asked", { id: "shared" });
+  await h.event("form.created", { form: { id: "shared", sessionID: "s", metadata: { kind: "question" } } });
+  await h.event("permission.replied", { requestID: "shared" });
+  await h.event("session.execution.succeeded");
+  assert.deepEqual(
+    h.sent.map((n) => n.event),
+    ["permission", "question"],
+  );
+  await h.event("form.cancelled", { id: "shared" });
+  await h.event("session.execution.succeeded");
+  assert.deepEqual(
+    h.sent.map((n) => n.event),
+    ["permission", "question", "complete"],
+  );
+});

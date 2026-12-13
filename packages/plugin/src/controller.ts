@@ -1,33 +1,19 @@
 import { isRecord } from "../../protocol/src/index.js";
-import { createNotificationSender, type NotificationDependencies } from "./notifications.js";
+import type { NotificationDependencies } from "./notifications.js";
+import { createRunPolicy, type RunState } from "./run-policy.js";
 export type { SessionInfo } from "./notifications.js";
 
-interface Run {
-  started: number;
-  active: boolean;
+interface Run extends RunState {
   idle: boolean;
   success: boolean;
   failed: boolean;
   errorSent: boolean;
-  pending: Set<string>;
   userId?: string;
 }
 
 export function createController(deps: NotificationDependencies) {
-  const { notify, sessions } = createNotificationSender(deps);
+  const { notify, sessions, remember, ask, reply, complete } = createRunPolicy(deps);
   const runs = new Map<string, Run>();
-  const seen = new Set<string>();
-
-  function remember(key: string): boolean {
-    if (seen.has(key)) return false;
-    seen.add(key);
-    if (seen.size > 4096) {
-      const oldest = seen.values().next();
-      if (!oldest.done) seen.delete(oldest.value);
-    }
-    return true;
-  }
-
   function run(id: string): Run {
     let value = runs.get(id);
     if (!value) {
@@ -46,10 +32,7 @@ export function createController(deps: NotificationDependencies) {
   }
 
   async function finish(id: string, state: Run): Promise<void> {
-    if (!state.active || !state.idle || !state.success || state.failed || state.pending.size > 0) return;
-    // Consume the run before awaiting IO: OpenCode v1 does not await event hooks.
-    state.active = false;
-    if (deps.now() - state.started >= deps.config.minDurationMs) await notify("complete", id);
+    if (state.idle && state.success && !state.failed) await complete(id, state);
   }
 
   async function event(value: unknown): Promise<void> {
@@ -138,13 +121,10 @@ export function createController(deps: NotificationDependencies) {
       const kind = value.type === "question.asked" ? "question" : "permission";
       const request = typeof p.id === "string" ? p.id : undefined;
       if (!request) return;
-      const key = `${kind}:${request}`;
-      state.pending.add(key);
-      if (remember(`${id}:${key}`)) await notify(kind, id);
+      await ask(state, id, kind, request);
     } else if (["question.replied", "question.rejected", "permission.replied"].includes(value.type)) {
       const request = p.requestID ?? p.permissionID ?? p.id;
-      if (typeof request === "string")
-        state.pending.delete(`${value.type.startsWith("question.") ? "question" : "permission"}:${request}`);
+      reply(state, value.type.startsWith("question.") ? "question" : "permission", request);
       // Wait for the run's own next idle/final-message signal, not a human reply.
     } else if (value.type === "session.error") {
       state.failed = true;
