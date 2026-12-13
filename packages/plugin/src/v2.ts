@@ -1,20 +1,11 @@
 import { isRecord } from "../../protocol/src/index.js";
-import { createNotificationSender, type NotificationDependencies } from "./notifications.js";
+import type { NotificationDependencies } from "./notifications.js";
+import { createRunPolicy, type RunState } from "./run-policy.js";
 
 // Public v2 execution events describe a busy period, rather than individual model steps.
 export function createV2Controller(deps: NotificationDependencies) {
-  const { notify, sessions } = createNotificationSender(deps);
-  const runs = new Map<string, { started: number; active: boolean; pending: Set<string> }>();
-  const seen = new Set<string>();
-  function remember(key: string): boolean {
-    if (seen.has(key)) return false;
-    seen.add(key);
-    if (seen.size > 4096) {
-      const oldest = seen.values().next();
-      if (!oldest.done) seen.delete(oldest.value);
-    }
-    return true;
-  }
+  const { notify, sessions, remember, ask, reply, complete } = createRunPolicy(deps);
+  const runs = new Map<string, RunState>();
   async function event(value: unknown): Promise<void> {
     if (!isRecord(value) || typeof value.type !== "string" || !isRecord(value.data)) return;
     const type = value.type;
@@ -67,15 +58,12 @@ export function createV2Controller(deps: NotificationDependencies) {
         state = { started: deps.now(), active: false, pending: new Set() };
         runs.set(id, state);
       }
-      const key = `${kind}:${request}`;
-      state.pending.add(key);
-      if (remember(`${id}:${key}`)) await notify(kind, id);
+      await ask(state, id, kind, request);
       return;
     }
     if (["permission.replied", "form.replied", "form.cancelled"].includes(type)) {
       const request = type === "permission.replied" ? data.requestID : data.id;
-      if (typeof request === "string")
-        state?.pending.delete(`${type === "permission.replied" ? "permission" : "question"}:${request}`);
+      reply(state, type === "permission.replied" ? "permission" : "question", request);
       return;
     }
     if (!state?.active) return;
@@ -83,10 +71,8 @@ export function createV2Controller(deps: NotificationDependencies) {
       state.active = false;
       state.pending.clear();
       if (type === "session.execution.failed") await notify("error", id);
-    } else if (type === "session.execution.succeeded" && state.pending.size === 0) {
-      // Consume before IO; a repeated success can never send a second completion.
-      state.active = false;
-      if (deps.now() - state.started >= deps.config.minDurationMs) await notify("complete", id);
+    } else if (type === "session.execution.succeeded") {
+      await complete(id, state);
     }
   }
   return { event };

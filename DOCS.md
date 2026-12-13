@@ -187,3 +187,10 @@ with **Install or Update OpenCode Plugin**, then restart OpenCode for automatic 
 Full pre-compression documents are in git at commit `714a5fa`: `git show 714a5fa:<path>`. Removed paths:
 `CLAUDE.md`, `.pre-commit-config.yaml`, `docs/specification.md`, `docs/development.md`,
 `docs/agents/issue-tracker.md`, `docs/agents/triage-labels.md`.
+
+### Shared notification policy
+
+The v1 and v2 adapters translate their own SDK events and decide when there is
+evidence of success. Each creates its own [run policy](packages/plugin/src/run-policy.ts)
+to deduplicate events, track outstanding input by kind and request ID, and consume
+a completion before asynchronous delivery. Both continue to send protocol v1.
