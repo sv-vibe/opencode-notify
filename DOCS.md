@@ -185,7 +185,7 @@ with **Install or Update OpenCode Plugin**, then restart OpenCode for automatic 
 ## History
 
 Full pre-compression documents are in git at commit `714a5fa`: `git show 714a5fa:<path>`. Removed paths:
-`agent.md`, `.pre-commit-config.yaml`, `docs/specification.md`, `docs/development.md`,
+`.pre-commit-config.yaml`, `docs/specification.md`, `docs/development.md`,
 `docs/agents/issue-tracker.md`, `docs/agents/triage-labels.md`.
 
 ### Shared notification policy

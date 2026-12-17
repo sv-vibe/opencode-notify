@@ -202,7 +202,6 @@ async function runSmoke(version: string): Promise<void> {
       OPENCODE_DISABLE_MODELS_FETCH: "1",
       OPENCODE_DISABLE_AUTOUPDATE: "1",
       OPENCODE_DISABLE_PROJECT_CONFIG: "1",
-      OPENCODE_DISABLE_agent_CODE: "1",
       OPENCODE_DISABLE_EXTERNAL_SKILLS: "1",
       OPENCODE_DISABLE_LSP_DOWNLOAD: "1",
     };

@@ -2,7 +2,7 @@
 
 ## 0.4.1
 
-- Share project instructions with agent through a portable import adapter.
+- Share project instructions through a portable import adapter.
 - Record instruction ownership, architecture assessment and synchronization checks.
 
 ## 0.4.0

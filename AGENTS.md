@@ -127,8 +127,6 @@ versions under test and [DOCS.md](DOCS.md#operations-and-acceptance) for platfor
 - Windows toast callbacks follow a UTF-16 connection-EOF contract: one read is not one message.
 - `env.remoteName` is window context on both hosts; extension host identity comes from `extensionKind`.
 - Router inventory check plus VSIX install is not atomic; concurrent external Router updates are not covered.
-- `tests/native/smoke.ts` sets `OPENCODE_DISABLE_agent_CODE`; that is an OpenCode setting, not a reference to
-  agent config.
 
 ## Working agreement
 
