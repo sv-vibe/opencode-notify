@@ -1,59 +1,24 @@
 # OpenCode Notify
 
-Уведомления для **OpenCode v1/v2**, запущенного локально, через VS Code Remote SSH,
-WSL, Dev Containers или Remote Tunnels. Уведомления появляются на компьютере с VS Code:
-по умолчанию — в активном окне редактора и одним системным уведомлением.
-Кнопка **Open OpenCode** возвращает к исходному окну и консоли OpenCode.
+**English** · [Русский](./README.ru.md) · [Latviešu](./README.lv.md)
 
-## Возможности
+Receive OpenCode v1/v2 notifications in VS Code and on your desktop. Choose **Open OpenCode** to return to the original terminal. Requests for permission, questions and errors appear even when working remotely.
 
-- Завершение ответа, вопрос, запрос разрешения и ошибка агента.
-- Отмена через ESC не считается успешным завершением.
-- Завершения субагентов отключены по умолчанию; их вопросы и разрешения приходят.
-- Настройки событий, звука, места показа и минимальной длительности завершённого запуска.
-- Название проекта и сессии в уведомлении; переход к терминалу из VS Code.
-- Независимое соединение для каждого окна VS Code, без публичных портов и стороннего сервиса.
-- Команда `opencode-notify` для собственных скриптов.
+## Installation
 
-## Установка из VSIX
+1. Download the VSIX from [GitHub Actions](https://github.com/sv-vibe/opencode-notify/actions). Install **OpenCode Notify** on your local computer using **Extensions: Install from VSIX…**.
+2. Open a trusted workspace. VS Code installs the bundled Router on the workspace host. Router installs the plugin if missing. Reload the window if prompted.
+3. Run **OpenCode Notify: Test Connection**, then **OpenCode Notify: Start OpenCode**.
 
-Скачайте `opencode-notify-0.4.1.vsix` из артефактов успешного
-[GitHub Actions](https://github.com/sv-vibe/opencode-notify/actions)
-для тега `v0.4.1` либо соберите через `npm run package`. Установите через **Extensions: Install from VSIX...** на локальном компьютере
-(раздел **Local — Installed**).
+If notifications are missing, check `opencodeNotify.autoInstallRouter` locally and `opencodeNotify.autoInstallPlugin` on the host. Existing plugin files are preserved. Run **OpenCode Notify: Install or Update OpenCode Plugin**, confirm replacement and restart OpenCode. Disable any duplicate notifier.
 
-Откройте доверенную рабочую область локально или через SSH, WSL, Dev Containers,
-Remote Tunnels. Расширение автоматически установит комплектный **OpenCode Notify
-Router** на хост рабочей области; Router установит отсутствующий плагин OpenCode.
-Marketplace, доступ удалённого хоста к GitHub и отдельная установка npm не нужны.
-Для каждого нового хоста используется тот же комплектный VSIX. Если после
-обновления потребуется перезагрузка окна, VS Code предложит **Reload Window**.
+## Missing notifications
 
-Затем:
+Use desktop VS Code 1.90 or later. Run **OpenCode Notify: Set Up Workspace** and confirm the local extension and remote Router are enabled. If automatic setup fails, install the Router VSIX in the connected window. Test the connection and inspect both **OpenCode Notify Router** and **OpenCode Notify** in **Output**. Start a new terminal, check `opencodeNotify.enabled` and OS notification permissions. Plugin errors appear under `opencode-notify` in the OpenCode log.
 
-1. Выполните **OpenCode Notify: Test Connection**.
-2. Закройте старый терминал OpenCode и откройте новый либо выполните
-   **OpenCode Notify: Start OpenCode**.
+To uninstall, turn off automatic installation first. Disable both extensions and remove only the installed `opencode-notify.js` plugin. You can keep your settings.
 
-Установщик копирует автономный плагин в
-`~/.config/opencode/plugins/opencode-notify.js`, учитывая `XDG_CONFIG_HOME`.
-Другие плагины и `opencode.json` не меняются. Совпадающий файл повторно не пишется;
-любой отличающийся существующий файл сохраняется, включая старую версию плагина.
-Для обновления выполните **OpenCode Notify: Install or Update OpenCode Plugin**
-и подтвердите замену. Перезапустите OpenCode после установки или обновления.
-Отключите старый плагин уведомлений, если он уже отправляет такие же события.
-
-Автоустановку Router можно отключить в пользовательских настройках через
-`opencodeNotify.autoInstallRouter: false`, плагина — через
-`opencodeNotify.autoInstallPlugin: false` на хосте рабочей области. Это не удаляет
-уже установленные компоненты. В недоверенных рабочих областях установка не запускается.
-Для ручного режима установите `opencode-notify-router-0.4.1.vsix` на хост рабочей
-области и выполните команду установки плагина. Повторить автонастройку Router можно
-командой **OpenCode Notify: Set Up Workspace** после включения автоустановки.
-
-## Настройки VS Code
-
-Настройки применяются к локальному показу уведомлений:
+## VS Code
 
 ```json
 {
@@ -67,22 +32,7 @@ Marketplace, доступ удалённого хоста к GitHub и отде�
 }
 ```
 
-`systemNotifications`: `both` (по умолчанию) — уведомление в активном окне VS Code
-и одно системное уведомление из исходного окна. Если ни одно окно VS Code не активно,
-появляется только системное уведомление. Окна должны быть доверенными, с включённым
-расширением; профили одной установки пользовательских данных взаимодействуют.
-Отдельные каталоги `--user-data-dir` изолированы.
-
-`auto` сохраняет прежний выбор по фокусу исходного окна, `app` — только VS Code
-в исходном окне, `system` — только системное уведомление. При ошибке системного
-помощника используется резервный показ в VS Code без повторения принятого уведомления.
-Вопросы и разрешения показываются как предупреждения, ошибки — как ошибки.
-Звук запрашивается для системных уведомлений; его поддержка зависит от ОС.
-
-## Настройки плагина OpenCode v1/v2
-
-Создайте на хосте OpenCode файл `~/.config/opencode/opencode-notify.json`
-(или `$XDG_CONFIG_HOME/opencode/opencode-notify.json`):
+## OpenCode · `~/.config/opencode/opencode-notify.json`
 
 ```json
 {
@@ -101,15 +51,7 @@ Marketplace, доступ удалённого хоста к GitHub и отде�
 }
 ```
 
-Все поля необязательны. По умолчанию `minDurationMs` равен `0`. Порог действует
-только на завершение, поэтому короткий запрос разрешения или вопрос не потеряется.
-`display` предлагает место показа только при локальном режиме `auto`.
-После изменения файла перезапустите OpenCode. Некорректная конфигурация отключает
-плагин и записывает причину в журнал OpenCode.
-
-## Скрипты и несколько сессий
-
-В новом терминале VS Code доступна команда:
+## Scripts
 
 ```bash
 opencode-notify "Сборка завершена"
@@ -117,71 +59,7 @@ opencode-notify -d system "Обучение" "Модель готова"
 opencode-notify -d app "Тесты" "Все проверки пройдены"
 ```
 
-Router передаёт терминалам `OPENCODE_NOTIFY_URL` и `OPENCODE_NOTIFY_TOKEN`.
-Запускайте каждую сессию из нужного окна VS Code; не копируйте эти значения между
-окнами. Уже работающие процессы и старые серверы tmux не получают новое окружение
-автоматически. После перезагрузки окна откройте свежий терминал и перезапустите
-OpenCode. Для фонового процесса сохраните окружение его исходного терминала.
-
-**Open OpenCode** открывает исходное окно и конкретный встроенный терминал,
-включая вручную запущенный OpenCode через npm. Имена процессов и терминалов,
-в том числе одинаковые `node`, не используются для автоматического выбора.
-Плагин регистрирует процесс; Router проверяет цепочку родителей и время запуска.
-После завершения процесса привязка сохраняется до закрытия терминала.
-При неоднозначности предлагаются только связанные кандидаты с проектом, сессией,
-каталогом и позицией; закрытый или неопределённый источник сообщает о недоступности.
-
-Для автоматического определения источника **обновите плагин и перезапустите OpenCode
-в новом терминале**. Старые сообщения остаются совместимыми, но не содержат
-идентификатор процесса. Вопрос или разрешение нужно обработать в самом OpenCode.
-Если команда фокуса окна недоступна, используется адрес VS Code; при первом
-переходе VS Code может запросить согласие.
-
-## Совместимость и ограничения
-
-- VS Code 1.90.0 или новее; настольный клиент. Браузерный vscode.dev не поддерживается.
-- Автонастройка рассчитана на хосты, поддерживаемые VS Code Remote, с доступным
-  для записи каталогом конфигурации. Сам OpenCode и системные зависимости она не
-  устанавливает. Обычный SSH вне VS Code не подключается автоматически.
-- OpenCode v1.18.29+ или v2. В v1 используются события `session.status`,
-  `message.updated`, `question.asked` и обе формы разрешений. В v2 — публичные
-  события выполнения, разрешений и формы вопросов. Более ранние v1 не поддерживаются.
-- «Завершение» означает успешное окончание ответа/запуска, а не закрытие процесса.
-- Окно VS Code и удалённое соединение должны оставаться открытыми. Доставки после
-  отключения и постоянной очереди уведомлений нет.
-- Windows использует встроенный SnoreToast. Нажатия в Центре уведомлений работают
-  после исчезновения баннера, пока исходное окно открыто; хранятся последние
-  512 системных целей не дольше 24 часов. Внешние терминалы и tmux/attach не
-  поддерживаются для точного перехода.
-- На macOS комплектный помощник
-  `terminal-notifier` требует Rosetta на Apple Silicon. На Linux нужен локальный
-  `notify-send` и работающая служба уведомлений рабочего стола.
-- Linux-звук зависит от рабочего стола; переход из системного уведомления на Linux
-  не реализован. Кнопка перехода в уведомлениях VS Code работает на всех платформах.
-- ОС может скрыть уведомления из-за режима «Не беспокоить» или своих разрешений;
-  успешный запуск помощника не доказывает, что пользователь увидел уведомление.
-
-## Если уведомления не приходят
-
-1. Выполните **OpenCode Notify: Set Up Workspace**. Проверьте, что локально
-   работает OpenCode Notify, а на хосте рабочей области — Router. При ошибке
-   автоустановки установите Router VSIX вручную в подключённом окне.
-   Если Router отключён, включите его. Уже обнаруженная новая версия не заменяется
-   старой; после обновления может потребоваться перезагрузка окна. Если VS Code
-   не позволяет проверить установленные версии, автонастройка оставит их нетронутыми.
-2. Выполните **OpenCode Notify: Test Connection**.
-3. Откройте **Output → OpenCode Notify Router** и **Output → OpenCode Notify**.
-4. Используйте новый терминал после установки/перезагрузки окна.
-5. Проверьте настройку `opencodeNotify.enabled`, настройки событий и разрешения ОС.
-6. Посмотрите журнал OpenCode: ошибки плагина имеют имя сервиса `opencode-notify`.
-
-Для удаления сначала отключите автоустановку или локальное расширение, затем
-отключите оба расширения и удалите только установленный файл
-`opencode-notify.js` из каталога плагинов OpenCode. Конфигурацию можно сохранить.
-
-## Разработка
-
-Нужен Node.js 22 или новее:
+## Development
 
 ```bash
 npm ci --ignore-scripts
@@ -190,7 +68,3 @@ npm run package
 npm run test:native
 xvfb-run -a npm run test:extension
 ```
-
-VSIX-файлы и контрольные суммы находятся в `artifacts/`; автономный плагин —
-в `dist/opencode-notify.js`. Подробности: [инструкции для разработки](AGENTS.md),
-[справочник и спецификация поведения](DOCS.md).
