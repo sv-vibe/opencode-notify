@@ -1,29 +1,13 @@
 # OpenCode Notify Router
 
-Мост между OpenCode v1/v2 на хосте рабочей области и локальным VS Code.
-Локальное расширение **OpenCode Notify** автоматически устанавливает Router
-в доверенную рабочую область: SSH, WSL, контейнер, Remote Tunnels или локально.
-Этот VSIX также можно установить вручную на хост рабочей области.
+**English** · [Русский](./README.ru.md) · [Latviešu](./README.lv.md)
 
-При активации Router устанавливает отсутствующий плагин в каталог OpenCode,
-учитывая `XDG_CONFIG_HOME`. Отличающийся существующий файл не перезаписывается.
-Отключение: `opencodeNotify.autoInstallPlugin: false` в настройках хоста.
+The Router runs on the workspace host and forwards OpenCode v1/v2 events to local VS Code. Install it on the SSH, WSL, container or tunnel host if automatic installation is disabled.
 
-Оба VSIX доступны в артефактах [GitHub Actions](https://github.com/sv-vibe/opencode-notify/actions)
-для соответствующего тега; локальная сборка — `npm run package`.
+## Installation
 
-Команды:
+1. Download the VSIX from [GitHub Actions](https://github.com/sv-vibe/opencode-notify/actions). Install **OpenCode Notify** on your local computer using **Extensions: Install from VSIX…**.
+2. Open a trusted workspace. VS Code installs the bundled Router on the workspace host. Router installs the plugin if missing. Reload the window if prompted.
+3. Run **OpenCode Notify: Test Connection**, then **OpenCode Notify: Start OpenCode**.
 
-- **OpenCode Notify: Install or Update OpenCode Plugin** — установка комплектного плагина.
-- **OpenCode Notify: Test Connection** — проверка доставки.
-- **OpenCode Notify: Start OpenCode** — запуск терминала с привязкой к уведомлениям.
-
-Обновите плагин через команду установки и откройте новый терминал после установки
-или перезагрузки окна. Вручную запущенный OpenCode также регистрирует процесс;
-Router связывает его с терминалом по цепочке родителей и времени запуска.
-Имена `node` и одинаковые каталоги не определяют цель. Привязка сохраняется
-после выхода OpenCode до закрытия терминала.
-Для собственных скриптов: `opencode-notify "Готово"`.
-Соединение VS Code должно оставаться открытым. OpenCode v2 не поддерживается.
-
-Полная [инструкция](https://github.com/sv-vibe/opencode-notify#readme).
+If notifications are missing, check `opencodeNotify.autoInstallRouter` locally and `opencodeNotify.autoInstallPlugin` on the host. Existing plugin files are preserved. Run **OpenCode Notify: Install or Update OpenCode Plugin**, confirm replacement and restart OpenCode. Disable any duplicate notifier.
